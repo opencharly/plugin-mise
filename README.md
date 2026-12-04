@@ -56,7 +56,7 @@ bases.
   detection path.
 - `charly.yml` — the root project manifest (`discover: candy`) plus the per-distro
   builder boxes and check beds.
-- `.github/workflows/tag-on-merge.yml` — CalVer tag + `CHANGELOG/` on merge.
+- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
 
 ## Venue precondition — a tool archive comes from the BUILD VENUE
 
