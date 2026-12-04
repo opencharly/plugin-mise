@@ -18,7 +18,7 @@ Canonical files:
   detection path.
 - `charly.yml` — the root manifest (`discover: candy`) + the per-distro builder
   boxes + the `check-mise-<distro>-pod` disposable R10 beds.
-- `.github/workflows/tag-on-merge.yml` — CalVer tag + `CHANGELOG/` on merge.
+- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
 - `README.md` — user overview only; never agent guidance.
 
 ## Load these skills first (R0)
