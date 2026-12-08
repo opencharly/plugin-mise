@@ -28,10 +28,11 @@ func NewProvider() pb.ProviderServer { return &provider{} }
 // schema (via sdk.NewMeta → BuildCapabilities). Both capabilities share the ONE
 // #MiseInput authoring contract (schema/mise.cue).
 func NewMeta() pb.PluginMetaServer {
-	return sdk.NewMeta("2026.242.0000",
+	return sdk.NewMeta(
 		[]sdk.ProvidedCapability{
 			{Class: "builder", Word: word, InputDef: "#MiseInput"},
 			{Class: "verb", Word: word, InputDef: "#MiseInput"},
 		},
-		schemaFS)
+		schemaFS,
+	)
 }
