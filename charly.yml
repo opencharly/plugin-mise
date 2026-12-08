@@ -44,7 +44,7 @@ cachyos-builder:
         platform:
             - linux/amd64
         build:
-            - rpm
+            - pac
         description: CachyOS stage base for the mise builder (curl+tar toolchain).
 omarchy-builder:
     candy:
