@@ -7,13 +7,8 @@
 # Declaring discover: is the whole fix: the candy is scanned, the CUE schema gate
 # applies, and the STOCK `charly box validate` step starts working with no workflow
 # change. This file declares no entities of its own - it only tells charly where to look.
-defaults:
-    platform:
-        - linux/amd64
-    tag: auto
-    registry: ghcr.io/opencharly
-    build:
-        - rpm
+default:
+    image_registry: ghcr.io/opencharly
 discover:
     - path: candy
       recursive: true
@@ -31,7 +26,9 @@ discover:
 alpine-builder:
     candy:
         base: alpine:3.24
-        distro: [alpine:3.24, alpine]
+        platform:
+            - linux/amd64
+        distro: ['alpine:3.24', alpine]
         build: [apk]
         candy:
             - curl-tar
@@ -39,6 +36,8 @@ alpine-builder:
 arch-builder:
     candy:
         base: archlinux:latest
+        platform:
+            - linux/amd64
         distro: [arch]
         build: [pac]
         candy:
@@ -47,10 +46,16 @@ arch-builder:
 cachyos-builder:
     candy:
         base: docker.io/cachyos/cachyos-v3@sha256:2f87e702822dc3bc1c527215ace3f7b1b20c5d9d4171bb78e012557be477d487
+        platform:
+            - linux/amd64
+        build:
+            - rpm
         description: CachyOS stage base for the mise builder (curl+tar toolchain).
 omarchy-builder:
     candy:
         base: archlinux:latest
+        platform:
+            - linux/amd64
         distro: [omarchy, arch]
         build: [pac]
         candy:
@@ -59,7 +64,9 @@ omarchy-builder:
 debian-builder:
     candy:
         base: debian:13
-        distro: [debian:13, debian]
+        platform:
+            - linux/amd64
+        distro: ['debian:13', debian]
         build: [deb]
         candy:
             - curl-tar
@@ -67,11 +74,17 @@ debian-builder:
 fedora-builder:
     candy:
         base: quay.io/fedora/fedora:43
+        platform:
+            - linux/amd64
+        build:
+            - rpm
         description: Fedora stage base for the mise builder (curl+tar toolchain).
 ubuntu-builder:
     candy:
         base: ubuntu:26.04
-        distro: [ubuntu:26.04, ubuntu]
+        platform:
+            - linux/amd64
+        distro: ['ubuntu:26.04', ubuntu]
         build: [deb]
         candy:
             - curl-tar
@@ -83,7 +96,10 @@ ubuntu-builder:
 check-mise-alpine:
     candy:
         base: alpine:3.24
-
+        platform:
+            - linux/amd64
+        build:
+            - rpm
         builder:
             mise: alpine-builder
         candy:
@@ -91,7 +107,10 @@ check-mise-alpine:
 check-mise-arch:
     candy:
         base: archlinux:latest
-
+        platform:
+            - linux/amd64
+        build:
+            - rpm
         builder:
             mise: arch-builder
         candy:
@@ -99,7 +118,10 @@ check-mise-arch:
 check-mise-cachyos:
     candy:
         base: docker.io/cachyos/cachyos-v3@sha256:2f87e702822dc3bc1c527215ace3f7b1b20c5d9d4171bb78e012557be477d487
-
+        platform:
+            - linux/amd64
+        build:
+            - rpm
         builder:
             mise: cachyos-builder
         candy:
@@ -107,7 +129,10 @@ check-mise-cachyos:
 check-mise-omarchy:
     candy:
         base: archlinux:latest
-
+        platform:
+            - linux/amd64
+        build:
+            - rpm
         builder:
             mise: omarchy-builder
         candy:
@@ -115,8 +140,11 @@ check-mise-omarchy:
 check-mise-debian:
     candy:
         base: debian:13
-        distro: [debian:13, debian]
-
+        platform:
+            - linux/amd64
+        build:
+            - rpm
+        distro: ['debian:13', debian]
         builder:
             mise: debian-builder
         candy:
@@ -124,7 +152,10 @@ check-mise-debian:
 check-mise-fedora:
     candy:
         base: quay.io/fedora/fedora:43
-
+        platform:
+            - linux/amd64
+        build:
+            - rpm
         builder:
             mise: fedora-builder
         candy:
@@ -132,8 +163,11 @@ check-mise-fedora:
 check-mise-ubuntu:
     candy:
         base: ubuntu:26.04
-        distro: [ubuntu:26.04, ubuntu]
-
+        platform:
+            - linux/amd64
+        build:
+            - rpm
+        distro: ['ubuntu:26.04', ubuntu]
         builder:
             mise: ubuntu-builder
         candy:
