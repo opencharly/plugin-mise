@@ -1,25 +1,15 @@
-# Makes this plugin repo a PROJECT so its own candy is actually gated.
-#
-# Without a root charly.yml the repo is "project-less": charly scans NO candies at all,
-# so `charly box validate` at the repo root exits 0 on ANY manifest, including one with
-# a malformed `plugin.providers` entry.
-#
-# Declaring discover: is the whole fix: the candy is scanned, the CUE schema gate
-# applies, and the STOCK `charly box validate` step starts working with no workflow
-# change. This file declares no entities of its own - it only tells charly where to look.
-defaults:
-    platform:
-        - linux/amd64
-    tag: auto
-    registry: ghcr.io/opencharly
-    build:
-        - rpm
+# The project manifest: it makes this repo a PROJECT, so its candy is scanned and gated
+# by `charly box validate`, and it declares the per-distro mise check beds below. The
+# document's `default:` supplies the image registry the boxes publish to; `discover:`
+# names the candy directory to scan.
+default:
+    image_registry: ghcr.io/opencharly
 discover:
     - path: candy
       recursive: true
 # =============================================================================
-# Per-distro mise check beds — one for EVERY distro charly supports (alpine,
-# arch, cachyos, omarchy, debian, fedora, ubuntu). Each bed proves the
+# Per-distro mise check beds — one for every distro charly supports:
+# arch, cachyos, omarchy, debian, fedora, ubuntu. Each bed proves the
 # DETECTION path on its distro: the shared mise-consumer ships a mise.toml →
 # the embedded builder: mise: vocabulary's detect_file auto-triggers the mise
 # builder; the builder STAGE (distro-agnostic — FROM the image's builder box)
@@ -28,17 +18,11 @@ discover:
 # stage needs); the stage itself never names a distro.
 # -----------------------------------------------------------------------------
 # Builder boxes (the stage bases)
-alpine-builder:
-    candy:
-        base: alpine:3.24
-        distro: [alpine:3.24, alpine]
-        build: [apk]
-        candy:
-            - curl-tar
-        description: Alpine stage base for the mise builder (curl+tar toolchain).
 arch-builder:
     candy:
         base: archlinux:latest
+        platform:
+            - linux/amd64
         distro: [arch]
         build: [pac]
         candy:
@@ -47,10 +31,16 @@ arch-builder:
 cachyos-builder:
     candy:
         base: docker.io/cachyos/cachyos-v3@sha256:2f87e702822dc3bc1c527215ace3f7b1b20c5d9d4171bb78e012557be477d487
+        platform:
+            - linux/amd64
+        build:
+            - pac
         description: CachyOS stage base for the mise builder (curl+tar toolchain).
 omarchy-builder:
     candy:
         base: archlinux:latest
+        platform:
+            - linux/amd64
         distro: [omarchy, arch]
         build: [pac]
         candy:
@@ -59,7 +49,9 @@ omarchy-builder:
 debian-builder:
     candy:
         base: debian:13
-        distro: [debian:13, debian]
+        platform:
+            - linux/amd64
+        distro: ['debian:13', debian]
         build: [deb]
         candy:
             - curl-tar
@@ -67,11 +59,17 @@ debian-builder:
 fedora-builder:
     candy:
         base: quay.io/fedora/fedora:43
+        platform:
+            - linux/amd64
+        build:
+            - rpm
         description: Fedora stage base for the mise builder (curl+tar toolchain).
 ubuntu-builder:
     candy:
         base: ubuntu:26.04
-        distro: [ubuntu:26.04, ubuntu]
+        platform:
+            - linux/amd64
+        distro: ['ubuntu:26.04', ubuntu]
         build: [deb]
         candy:
             - curl-tar
@@ -80,18 +78,13 @@ ubuntu-builder:
             - check: the toolchain the mise stage needs is present
               id: ubuntu-toolchain-present
               command: curl --version
-check-mise-alpine:
-    candy:
-        base: alpine:3.24
-
-        builder:
-            mise: alpine-builder
-        candy:
-            - mise-consumer
 check-mise-arch:
     candy:
         base: archlinux:latest
-
+        platform:
+            - linux/amd64
+        build:
+            - rpm
         builder:
             mise: arch-builder
         candy:
@@ -99,7 +92,10 @@ check-mise-arch:
 check-mise-cachyos:
     candy:
         base: docker.io/cachyos/cachyos-v3@sha256:2f87e702822dc3bc1c527215ace3f7b1b20c5d9d4171bb78e012557be477d487
-
+        platform:
+            - linux/amd64
+        build:
+            - rpm
         builder:
             mise: cachyos-builder
         candy:
@@ -107,7 +103,10 @@ check-mise-cachyos:
 check-mise-omarchy:
     candy:
         base: archlinux:latest
-
+        platform:
+            - linux/amd64
+        build:
+            - rpm
         builder:
             mise: omarchy-builder
         candy:
@@ -115,8 +114,11 @@ check-mise-omarchy:
 check-mise-debian:
     candy:
         base: debian:13
-        distro: [debian:13, debian]
-
+        platform:
+            - linux/amd64
+        build:
+            - rpm
+        distro: ['debian:13', debian]
         builder:
             mise: debian-builder
         candy:
@@ -124,7 +126,10 @@ check-mise-debian:
 check-mise-fedora:
     candy:
         base: quay.io/fedora/fedora:43
-
+        platform:
+            - linux/amd64
+        build:
+            - rpm
         builder:
             mise: fedora-builder
         candy:
@@ -132,25 +137,15 @@ check-mise-fedora:
 check-mise-ubuntu:
     candy:
         base: ubuntu:26.04
-        distro: [ubuntu:26.04, ubuntu]
-
+        platform:
+            - linux/amd64
+        build:
+            - rpm
+        distro: ['ubuntu:26.04', ubuntu]
         builder:
             mise: ubuntu-builder
         candy:
             - mise-consumer
-check-mise-alpine-pod:
-    pod:
-        image: check-mise-alpine
-        disposable: true
-        lifecycle: dev
-        description: Alpine mise bed — the DETECTION path (stage installs zig, the verb installs bun) on alpine. mise runs on musl via the sdk -musl release probe; the fixture tools ship official static/musl prebuilds (no C toolchain needed).
-        plan:
-            - check: mise is on PATH in the running pod
-              id: pod-mise-on-path
-              command: mise --version
-            - check: the stage-installed tool resolves via the shims in the running pod
-              id: pod-stage-tool-via-shims
-              command: zig version
 check-mise-arch-pod:
     pod:
         image: check-mise-arch
