@@ -8,8 +8,8 @@ discover:
     - path: candy
       recursive: true
 # =============================================================================
-# Per-distro mise check beds — one for EVERY distro charly supports (
-# arch, cachyos, omarchy, debian, fedora, ubuntu). Each bed proves the
+# Per-distro mise check beds — one for every distro charly supports:
+# arch, cachyos, omarchy, debian, fedora, ubuntu. Each bed proves the
 # DETECTION path on its distro: the shared mise-consumer ships a mise.toml →
 # the embedded builder: mise: vocabulary's detect_file auto-triggers the mise
 # builder; the builder STAGE (distro-agnostic — FROM the image's builder box)
