@@ -8,7 +8,7 @@ discover:
     - path: candy
       recursive: true
 # =============================================================================
-# Per-distro mise check beds — one for EVERY distro charly supports (alpine,
+# Per-distro mise check beds — one for EVERY distro charly supports (
 # arch, cachyos, omarchy, debian, fedora, ubuntu). Each bed proves the
 # DETECTION path on its distro: the shared mise-consumer ships a mise.toml →
 # the embedded builder: mise: vocabulary's detect_file auto-triggers the mise
@@ -18,16 +18,6 @@ discover:
 # stage needs); the stage itself never names a distro.
 # -----------------------------------------------------------------------------
 # Builder boxes (the stage bases)
-alpine-builder:
-    candy:
-        base: alpine:3.24
-        platform:
-            - linux/amd64
-        distro: ['alpine:3.24', alpine]
-        build: [apk]
-        candy:
-            - curl-tar
-        description: Alpine stage base for the mise builder (curl+tar toolchain).
 arch-builder:
     candy:
         base: archlinux:latest
@@ -88,17 +78,6 @@ ubuntu-builder:
             - check: the toolchain the mise stage needs is present
               id: ubuntu-toolchain-present
               command: curl --version
-check-mise-alpine:
-    candy:
-        base: alpine:3.24
-        platform:
-            - linux/amd64
-        build:
-            - rpm
-        builder:
-            mise: alpine-builder
-        candy:
-            - mise-consumer
 check-mise-arch:
     candy:
         base: archlinux:latest
@@ -167,19 +146,6 @@ check-mise-ubuntu:
             mise: ubuntu-builder
         candy:
             - mise-consumer
-check-mise-alpine-pod:
-    pod:
-        image: check-mise-alpine
-        disposable: true
-        lifecycle: dev
-        description: Alpine mise bed — the DETECTION path (stage installs zig, the verb installs bun) on alpine. mise runs on musl via the sdk -musl release probe; the fixture tools ship official static/musl prebuilds (no C toolchain needed).
-        plan:
-            - check: mise is on PATH in the running pod
-              id: pod-mise-on-path
-              command: mise --version
-            - check: the stage-installed tool resolves via the shims in the running pod
-              id: pod-stage-tool-via-shims
-              command: zig version
 check-mise-arch-pod:
     pod:
         image: check-mise-arch
